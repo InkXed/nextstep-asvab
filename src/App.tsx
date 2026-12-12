@@ -7,6 +7,8 @@ import FloorFinderResults from './pages/test/FloorFinderResults'
 import AfqtResults from './pages/test/AfqtResults'
 import StudyList from './pages/study/StudyList'
 import StudyModule from './pages/study/StudyModule'
+import MyProgress from './pages/MyProgress'
+import Legal from './pages/Legal'
 
 /**
  * Placeholder for screens still being reconstructed. Each will be replaced by a
@@ -37,13 +39,13 @@ export default function App() {
 
         <Route path="/study" element={<StudyList />} />
         <Route path="/study/:slug" element={<StudyModule />} />
-        <Route path="/my-progress" element={<Placeholder title="My Progress" />} />
+        <Route path="/my-progress" element={<MyProgress />} />
 
         <Route path="/recruiter/login" element={<Placeholder title="Recruiter Login" />} />
 
-        <Route path="/disclaimer" element={<Placeholder title="Disclaimer" />} />
-        <Route path="/privacy" element={<Placeholder title="Privacy" />} />
-        <Route path="/terms" element={<Placeholder title="Terms" />} />
+        <Route path="/disclaimer" element={<Legal page="disclaimer" />} />
+        <Route path="/privacy" element={<Legal page="privacy" />} />
+        <Route path="/terms" element={<Legal page="terms" />} />
 
         <Route path="*" element={<Placeholder title="Page Not Found" />} />
       </Routes>
