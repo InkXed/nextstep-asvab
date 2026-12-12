@@ -4,6 +4,9 @@ import Home from './pages/Home'
 import TestIntro from './pages/test/TestIntro'
 import TestRunner from './pages/test/TestRunner'
 import FloorFinderResults from './pages/test/FloorFinderResults'
+import AfqtResults from './pages/test/AfqtResults'
+import StudyList from './pages/study/StudyList'
+import StudyModule from './pages/study/StudyModule'
 
 /**
  * Placeholder for screens still being reconstructed. Each will be replaced by a
@@ -30,10 +33,10 @@ export default function App() {
 
         <Route path="/test/afqt/intro" element={<TestIntro testType="afqt" />} />
         <Route path="/test/afqt/run" element={<TestRunner testType="afqt" />} />
-        <Route path="/test/afqt/results/:token" element={<Placeholder title="AFQT Results" />} />
+        <Route path="/test/afqt/results/:token" element={<AfqtResults />} />
 
-        <Route path="/study" element={<Placeholder title="Study Modules" />} />
-        <Route path="/study/:slug" element={<Placeholder title="Study Module" />} />
+        <Route path="/study" element={<StudyList />} />
+        <Route path="/study/:slug" element={<StudyModule />} />
         <Route path="/my-progress" element={<Placeholder title="My Progress" />} />
 
         <Route path="/recruiter/login" element={<Placeholder title="Recruiter Login" />} />
