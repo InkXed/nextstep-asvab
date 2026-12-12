@@ -15,6 +15,9 @@ import Legal from './pages/Legal'
 import RecruiterLogin from './pages/recruiter/RecruiterLogin'
 import RecruiterDashboard from './pages/recruiter/RecruiterDashboard'
 import ProspectDetail from './pages/recruiter/ProspectDetail'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import Calibration from './pages/admin/Calibration'
+import QuestionBank from './pages/admin/QuestionBank'
 
 function NotFound() {
   return (
@@ -62,6 +65,31 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ProspectDetail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute requireAdmin>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/calibration"
+          element={
+            <ProtectedRoute requireAdmin>
+              <Calibration />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/questions"
+          element={
+            <ProtectedRoute requireAdmin>
+              <QuestionBank />
             </ProtectedRoute>
           }
         />
