@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # These two values are PUBLIC client config: the Supabase project URL and the
+  # publishable (anon) key. They are compiled into the browser bundle by design
+  # and are protected server-side by Supabase Row Level Security — they are not
+  # secrets. They live here so Netlify's own build has them (the repo is private).
+  VITE_SUPABASE_URL = "https://gcbmlcashpwfwxadvljh.supabase.co"
+  VITE_SUPABASE_ANON_KEY = "sb_publishable_24AMLPoboaCW-aq-gbBHQg_rtI8IZJ9"
+  # Tell the secrets scanner these public values are allowed in build output.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY"
+
+# SPA fallback: let React Router handle client-side routes.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
