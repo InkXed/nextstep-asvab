@@ -9,7 +9,7 @@ type ItemStat = Views<'item_stats'>
 export default function Calibration() {
   const [rows, setRows] = useState<ItemStat[]>([])
   const [loading, setLoading] = useState(true)
-  const [minResponses, setMinResponses] = useState(5)
+  const [minResponses, setMinResponses] = useState(30)
   const [applied, setApplied] = useState<Set<string>>(new Set())
 
   const load = async () => {
@@ -55,7 +55,7 @@ export default function Calibration() {
             onChange={(e) => setMinResponses(Number(e.target.value))}
             className="border border-steel-50 rounded-[6px] px-2 py-1 text-sm"
           >
-            {[5, 10, 20, 30].map((n) => (
+            {[30, 50, 100].map((n) => (
               <option key={n} value={n}>
                 {n}
               </option>
@@ -65,7 +65,9 @@ export default function Calibration() {
       </div>
       <p className="text-sm text-text-secondary mb-6">
         Questions whose real pass-rate suggests a different difficulty than the one assigned. Applying
-        the suggestion improves adaptive routing and AFQT accuracy.
+        the suggestion improves adaptive routing and AFQT accuracy. Stats count genuine responses only
+        (ultra-fast click-throughs are excluded), and a question needs at least 30 of them before a
+        suggestion appears — so early, low-volume noise can&rsquo;t trigger a false change.
       </p>
 
       {loading ? (
@@ -84,6 +86,7 @@ export default function Calibration() {
                   <p className="text-sm text-navy font-heading truncate">{r.prompt}</p>
                   <p className="text-xs text-text-secondary">
                     {r.subtest} · {r.pct_correct}% correct · {r.total_responses} responses
+                    {r.avg_time_sec != null ? ` · avg ${r.avg_time_sec}s` : ''}
                   </p>
                 </div>
                 <div className="text-center shrink-0">
