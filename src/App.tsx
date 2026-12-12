@@ -1,5 +1,8 @@
+import { useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { useAuthStore } from './store/authStore'
 import Home from './pages/Home'
 import TestIntro from './pages/test/TestIntro'
 import TestRunner from './pages/test/TestRunner'
@@ -9,21 +12,25 @@ import StudyList from './pages/study/StudyList'
 import StudyModule from './pages/study/StudyModule'
 import MyProgress from './pages/MyProgress'
 import Legal from './pages/Legal'
+import RecruiterLogin from './pages/recruiter/RecruiterLogin'
+import RecruiterDashboard from './pages/recruiter/RecruiterDashboard'
+import ProspectDetail from './pages/recruiter/ProspectDetail'
 
-/**
- * Placeholder for screens still being reconstructed. Each will be replaced by a
- * faithful rebuild verified against the live site.
- */
-function Placeholder({ title }: { title: string }) {
+function NotFound() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-      <h1 className="font-heading font-bold text-2xl text-navy mb-2">{title}</h1>
-      <p className="text-text-secondary text-sm">This screen is being rebuilt from the live app.</p>
+      <h1 className="font-heading font-bold text-2xl text-navy mb-2">Page Not Found</h1>
+      <p className="text-text-secondary text-sm">The page you’re looking for doesn’t exist.</p>
     </div>
   )
 }
 
 export default function App() {
+  const initialize = useAuthStore((s) => s.initialize)
+  useEffect(() => {
+    initialize()
+  }, [initialize])
+
   return (
     <Layout>
       <Routes>
@@ -41,13 +48,29 @@ export default function App() {
         <Route path="/study/:slug" element={<StudyModule />} />
         <Route path="/my-progress" element={<MyProgress />} />
 
-        <Route path="/recruiter/login" element={<Placeholder title="Recruiter Login" />} />
+        <Route path="/recruiter/login" element={<RecruiterLogin />} />
+        <Route
+          path="/recruiter/dashboard"
+          element={
+            <ProtectedRoute>
+              <RecruiterDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/recruiter/prospect/:id"
+          element={
+            <ProtectedRoute>
+              <ProspectDetail />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/disclaimer" element={<Legal page="disclaimer" />} />
         <Route path="/privacy" element={<Legal page="privacy" />} />
         <Route path="/terms" element={<Legal page="terms" />} />
 
-        <Route path="*" element={<Placeholder title="Page Not Found" />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>
   )
