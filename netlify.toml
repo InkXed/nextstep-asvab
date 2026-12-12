@@ -3,6 +3,9 @@
   publish = "dist"
 
 [build.environment]
+  # Pin the build image's Node to the current LTS so Netlify builds match local
+  # and don't break on a newer-than-expected default Node.
+  NODE_VERSION = "22"
   # These two values are PUBLIC client config: the Supabase project URL and the
   # publishable (anon) key. They are compiled into the browser bundle by design
   # and are protected server-side by Supabase Row Level Security — they are not
