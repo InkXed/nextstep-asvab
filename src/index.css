@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-heading: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: #f5f7fa;
+  color: #0f172a;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+@layer components {
+  .card {
+    @apply bg-white border border-steel-50 rounded-[12px] shadow-sm;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-navy text-white font-heading font-semibold
+      px-5 py-2.5 rounded-[8px] text-sm transition-colors hover:bg-navy-800
+      disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 bg-white text-navy border border-steel-50
+      font-heading font-semibold px-5 py-2.5 rounded-[8px] text-sm transition-colors
+      hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 text-text-secondary font-heading font-medium
+      px-4 py-2 rounded-[8px] text-sm transition-colors hover:bg-muted cursor-pointer;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-heading font-medium;
+  }
+
+  .badge-steel {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-heading font-medium
+      bg-steel-50 text-steel;
+  }
+
+  .option-card {
+    @apply flex items-center gap-3 p-4 rounded-[8px] border border-steel-50 bg-white
+      transition-colors hover:border-steel cursor-pointer;
+  }
+
+  .option-card-selected {
+    @apply border-steel bg-muted;
+  }
+
+  .option-card-correct {
+    @apply border-success bg-success-50;
+  }
+
+  .option-card-incorrect {
+    @apply border-warning bg-gold-50;
+  }
+
+  .progress-bar {
+    @apply w-full h-2 bg-muted rounded-full overflow-hidden;
+  }
+
+  .progress-bar-fill {
+    @apply h-full transition-all duration-300;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
