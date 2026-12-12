@@ -1,6 +1,9 @@
 import { Routes, Route } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import Home from './pages/Home'
+import TestIntro from './pages/test/TestIntro'
+import TestRunner from './pages/test/TestRunner'
+import FloorFinderResults from './pages/test/FloorFinderResults'
 
 /**
  * Placeholder for screens still being reconstructed. Each will be replaced by a
@@ -10,9 +13,7 @@ function Placeholder({ title }: { title: string }) {
   return (
     <div className="max-w-2xl mx-auto px-4 py-20 text-center">
       <h1 className="font-heading font-bold text-2xl text-navy mb-2">{title}</h1>
-      <p className="text-text-secondary text-sm">
-        This screen is being rebuilt from the live app.
-      </p>
+      <p className="text-text-secondary text-sm">This screen is being rebuilt from the live app.</p>
     </div>
   )
 }
@@ -23,19 +24,13 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
 
-        <Route path="/test/floor-finder/intro" element={<Placeholder title="Math Floor Finder" />} />
-        <Route path="/test/floor-finder/run" element={<Placeholder title="Floor Finder" />} />
-        <Route
-          path="/test/floor-finder/results/:token"
-          element={<Placeholder title="Floor Finder Results" />}
-        />
+        <Route path="/test/floor-finder/intro" element={<TestIntro testType="floor-finder" />} />
+        <Route path="/test/floor-finder/run" element={<TestRunner testType="floor-finder" />} />
+        <Route path="/test/floor-finder/results/:token" element={<FloorFinderResults />} />
 
-        <Route path="/test/afqt/intro" element={<Placeholder title="AFQT Estimator" />} />
-        <Route path="/test/afqt/run" element={<Placeholder title="AFQT Estimator" />} />
-        <Route
-          path="/test/afqt/results/:token"
-          element={<Placeholder title="AFQT Results" />}
-        />
+        <Route path="/test/afqt/intro" element={<TestIntro testType="afqt" />} />
+        <Route path="/test/afqt/run" element={<TestRunner testType="afqt" />} />
+        <Route path="/test/afqt/results/:token" element={<Placeholder title="AFQT Results" />} />
 
         <Route path="/study" element={<Placeholder title="Study Modules" />} />
         <Route path="/study/:slug" element={<Placeholder title="Study Module" />} />
