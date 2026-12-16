@@ -58,15 +58,21 @@ function Step({ num, text }: { num: number; text: string }) {
 export default function FloorFinderResults() {
   const { token } = useParams<{ token: string }>()
   const [results, setResults] = useState<Results | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [status, setStatus] = useState<'loading' | 'finishing' | 'ready' | 'notfound'>('loading')
 
   useEffect(() => {
-    ;(async () => {
+    let cancelled = false
+    const MAX_TRIES = 6
+    const RETRY_MS = 1500
+
+    const load = async (tries: number) => {
       const { data } = await supabase
         .from('attempts')
         .select('*, floor_finder_results(*)')
         .eq('token', token as string)
-        .single()
+        .maybeSingle()
+      if (cancelled) return
+
       const ffr = Array.isArray(data?.floor_finder_results)
         ? data?.floor_finder_results[0]
         : data?.floor_finder_results
@@ -77,22 +83,45 @@ export default function FloorFinderResults() {
           total_questions: ffr.total_questions || 0,
           total_time_sec: ffr.total_time_sec || 0,
         })
+        setStatus('ready')
+        return
       }
-      setLoading(false)
-    })()
+
+      // The attempt exists but the result row may still be writing — the score is
+      // computed and saved just after the test finishes. Briefly retry before giving up.
+      if (data && tries < MAX_TRIES) {
+        setStatus('finishing')
+        setTimeout(() => load(tries + 1), RETRY_MS)
+        return
+      }
+      setStatus('notfound')
+    }
+
+    load(1)
+    return () => {
+      cancelled = true
+    }
   }, [token])
 
-  if (loading) {
+  if (status === 'loading' || status === 'finishing') {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <p className="text-text-secondary text-sm">Loading results…</p>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-2 text-center px-4">
+        <p className="text-text-secondary text-sm">
+          {status === 'finishing' ? 'Finishing up your results…' : 'Loading results…'}
+        </p>
+        {status === 'finishing' && (
+          <p className="text-text-secondary/70 text-xs">Scoring your test — this only takes a moment.</p>
+        )}
       </div>
     )
   }
-  if (!results) {
+  if (status === 'notfound' || !results) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
         <h1 className="font-heading font-bold text-2xl text-navy mb-4">Results Not Found</h1>
+        <p className="text-sm text-text-secondary mb-6">
+          We couldn’t load these results. If you just finished the test, wait a moment and refresh.
+        </p>
         <Link to="/" className="btn-primary">
           <Home size={16} /> Home
         </Link>
