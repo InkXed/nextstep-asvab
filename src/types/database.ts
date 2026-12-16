@@ -484,6 +484,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_prospect_by_code: {
+        Args: { p_code: string }
+        Returns: { id: string; name: string }[]
+      }
       link_attempt_to_prospect: {
         Args: { p_attempt_id: string; p_tracking_code: string }
         Returns: boolean

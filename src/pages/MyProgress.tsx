@@ -40,12 +40,11 @@ export default function MyProgress() {
     if (!value) return
     setLoading(true)
     setError('')
-    const { data: prospect } = await supabase
-      .from('prospects')
-      .select('id, name')
-      .eq('tracking_code', value)
-      .maybeSingle()
-    if (!prospect) {
+    const { data: rows, error: lookupError } = await supabase.rpc('get_prospect_by_code', {
+      p_code: value,
+    })
+    const prospect = Array.isArray(rows) ? rows[0] : null
+    if (lookupError || !prospect) {
       setError('Code not found. Please check your tracking code and try again.')
       setLoading(false)
       return

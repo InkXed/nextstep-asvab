@@ -58,17 +58,16 @@ export default function TestIntro({ testType }: { testType: TestType }) {
     if (!value) return
     setLinking(true)
     setLinkMsg(null)
-    const { data } = await supabase
-      .from('prospects')
-      .select('id')
-      .eq('tracking_code', value)
-      .maybeSingle()
-    if (data) {
+    const { data, error } = await supabase.rpc('get_prospect_by_code', { p_code: value })
+    const found = !error && Array.isArray(data) && data.length > 0
+    if (found) {
       sessionStorage.setItem('nextstep_recruiter_code', value)
       localStorage.setItem('nextstep_tracking_code', value)
       setLinkMsg('Linked! Your results will be shared with your recruiter.')
-    } else {
+    } else if (!error) {
       setLinkMsg('Code not found. Double-check it with your recruiter.')
+    } else {
+      setLinkMsg('Could not verify the code right now. Please try again.')
     }
     setLinking(false)
   }
