@@ -31,15 +31,19 @@ export default function RecruiterDashboard() {
   const [status, setStatus] = useState('all')
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [createError, setCreateError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   const load = async () => {
     if (!recruiter?.id) return
     setLoading(true)
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('prospects')
       .select('*, attempts(id, test_type, status)')
       .eq('recruiter_id', recruiter.id)
       .order('created_at', { ascending: false })
+    setLoadError(error ? error.message : null)
     setProspects((data as unknown as Prospect[]) || [])
     setLoading(false)
   }
@@ -50,11 +54,31 @@ export default function RecruiterDashboard() {
   }, [recruiter?.id])
 
   const createProspect = async () => {
-    if (!recruiter?.id || !newName.trim()) return
-    await supabase.from('prospects').insert({ recruiter_id: recruiter.id, name: newName.trim() })
-    setNewName('')
-    setCreating(false)
-    load()
+    setCreateError(null)
+    if (!recruiter?.id) {
+      setCreateError('Your recruiter profile hasn’t finished loading yet. Refresh the page and try again.')
+      return
+    }
+    if (!newName.trim()) return
+    setSaving(true)
+    try {
+      const { error } = await supabase
+        .from('prospects')
+        .insert({ recruiter_id: recruiter.id, name: newName.trim() })
+        .select()
+        .single()
+      if (error) {
+        setCreateError(error.message || 'Could not create prospect. Please try again.')
+        return
+      }
+      setNewName('')
+      setCreating(false)
+      await load()
+    } catch (e) {
+      setCreateError((e as Error).message || 'Network error — could not reach the server. Please try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const stats = {
@@ -83,7 +107,7 @@ export default function RecruiterDashboard() {
           <p className="text-sm text-text-secondary mt-1">Welcome back, {recruiter?.name || 'Recruiter'}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setCreating(true)} className="btn-primary">
+          <button onClick={() => { setCreateError(null); setCreating(true) }} className="btn-primary">
             <UserPlus size={16} /> New Prospect
           </button>
           <button onClick={signOut} className="btn-ghost btn-sm">
@@ -122,6 +146,10 @@ export default function RecruiterDashboard() {
         </select>
       </div>
 
+      {loadError && (
+        <p className="text-danger text-sm mb-4">Couldn’t load prospects: {loadError}</p>
+      )}
+
       {loading ? (
         <p className="text-text-secondary text-sm">Loading prospects…</p>
       ) : filtered.length === 0 ? (
@@ -158,22 +186,24 @@ export default function RecruiterDashboard() {
       {creating && (
         <div
           className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
-          onClick={() => setCreating(false)}
+          onClick={() => { setCreating(false); setCreateError(null) }}
         >
           <div className="card p-6 max-w-sm w-full animate-fade-in" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-heading font-bold text-navy text-lg mb-4">New Prospect</h3>
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && newName.trim() && !saving) createProspect() }}
               placeholder="Prospect name"
               className="w-full border border-steel-50 rounded-[8px] px-3 py-2.5 text-sm focus:outline-none focus:border-steel mb-4"
               autoFocus
             />
+            {createError && <p className="text-danger text-sm mb-3">{createError}</p>}
             <div className="flex gap-2">
-              <button onClick={createProspect} disabled={!newName.trim()} className="btn-primary flex-1 justify-center">
-                Create
+              <button onClick={createProspect} disabled={!newName.trim() || saving} className="btn-primary flex-1 justify-center">
+                {saving ? 'Creating…' : 'Create'}
               </button>
-              <button onClick={() => setCreating(false)} className="btn-ghost">
+              <button onClick={() => { setCreating(false); setCreateError(null) }} className="btn-ghost">
                 Cancel
               </button>
             </div>
