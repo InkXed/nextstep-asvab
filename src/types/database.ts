@@ -363,6 +363,7 @@ export type Database = {
           is_correct: boolean
           question_id: string
           question_order: number
+          question_snapshot: Json | null
           stage: number | null
           time_spent_sec: number | null
           trap_answer: number | null
@@ -378,6 +379,7 @@ export type Database = {
           is_correct: boolean
           question_id: string
           question_order: number
+          question_snapshot?: Json | null
           stage?: number | null
           time_spent_sec?: number | null
           trap_answer?: number | null

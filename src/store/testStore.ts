@@ -22,6 +22,25 @@ const MAX_FF_QUESTIONS = 60
 
 type RoutedDifficulty = 'easy' | 'medium' | 'hard'
 
+/**
+ * Capture the question exactly as it was rendered to the taker, so the per-question
+ * review is accurate even for variant (randomized) questions and stays correct if the
+ * source question is later edited or deactivated.
+ */
+function buildSnapshot(q: QuizQuestion): Json {
+  return {
+    prompt: q.prompt,
+    choices: q.choices,
+    correct_choice: q.correct_choice,
+    explanation: q.explanation ?? '',
+    item_code: q.item_code ?? null,
+    subtest: q.subtest ?? null,
+    skill_tag: q.skill_tag ?? null,
+    difficulty: q.difficulty ?? null,
+    passage: q._passage ? { content: q._passage.content, source: q._passage.source ?? null } : null,
+  } as unknown as Json
+}
+
 interface FFState {
   skills: Skill[]
   currentSkillIndex: number
@@ -277,6 +296,7 @@ export const useTestStore = create<TestState>((set, get) => ({
       question_order: ff.questionsAsked + 1,
       block_number: Math.floor(ff.questionsAsked / 3),
       difficulty_at_presentation: q.difficulty,
+      question_snapshot: buildSnapshot(q),
     })
 
     const used = new Set(state.usedQuestionIds)
@@ -527,6 +547,7 @@ export const useTestStore = create<TestState>((set, get) => ({
       question_order: afqt.questionsAsked + 1,
       stage: afqt.stage,
       difficulty_at_presentation: q.difficulty,
+      question_snapshot: buildSnapshot(q),
     })
 
     const used = new Set(state.usedQuestionIds)

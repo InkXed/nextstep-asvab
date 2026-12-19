@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Save, Printer, BarChart3, Clock, Target, Award, BookOpen, CheckCircle2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import QuestionReview from '@/components/QuestionReview'
 import type { AfqtResults as AfqtResultsType, StudyPlanItem } from '@/types/app'
 
 const SUBTEST_FULL: Record<string, string> = {
@@ -326,6 +327,8 @@ export default function AfqtResults() {
           )}
         </div>
       )}
+
+      {attemptId && <QuestionReview attemptId={attemptId} />}
 
       <div className="flex flex-col sm:flex-row gap-3 no-print">
         <Link to="/test/floor-finder/intro" className="btn-primary bg-gold text-navy hover:bg-gold-700 hover:text-white flex-1 justify-center">

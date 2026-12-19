@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Home, Printer, Target, BarChart3, Star, Clock, BookOpen, RotateCcw, ListChecks } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import QuestionReview from '@/components/QuestionReview'
 import type { SkillLevel } from '@/types/app'
 
 const LEVEL_LABELS = ['Foundational', 'Basic', 'Developing', 'Intermediate', 'Proficient', 'Advanced']
@@ -58,6 +59,7 @@ function Step({ num, text }: { num: number; text: string }) {
 export default function FloorFinderResults() {
   const { token } = useParams<{ token: string }>()
   const [results, setResults] = useState<Results | null>(null)
+  const [attemptId, setAttemptId] = useState<string | null>(null)
   const [status, setStatus] = useState<'loading' | 'finishing' | 'ready' | 'notfound'>('loading')
 
   useEffect(() => {
@@ -72,6 +74,7 @@ export default function FloorFinderResults() {
         .eq('token', token as string)
         .maybeSingle()
       if (cancelled) return
+      if (data?.id) setAttemptId(data.id)
 
       const ffr = Array.isArray(data?.floor_finder_results)
         ? data?.floor_finder_results[0]
@@ -283,6 +286,8 @@ export default function FloorFinderResults() {
           )}
         </div>
       </div>
+
+      {attemptId && <QuestionReview attemptId={attemptId} />}
 
       <div className="flex flex-col sm:flex-row gap-3 no-print">
         <Link to="/test/afqt/intro" className="btn-primary flex-1 justify-center">
